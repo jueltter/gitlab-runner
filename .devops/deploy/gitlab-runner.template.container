@@ -1,0 +1,26 @@
+# ~/.config/containers/systemd/gitlab-runner.container
+
+[Unit]
+Description=GitLab Runner
+After=network-online.target podman.socket
+Wants=network-online.target
+Requires=podman.socket
+
+[Container]
+ContainerName=gitlab-runner
+Image=docker.io/gitlab/gitlab-runner:alpine-v19.6.2
+NoNewPrivileges=true
+Memory=512m
+PidsLimit=128
+# Mount the rootless Podman socket instead of the rootful Docker socket
+Volume=%t/podman/podman.sock:/var/run/docker.sock
+Volume=%h/.config/containers/systemd/gitlab-runner:/etc/gitlab-runner:Z
+# Uncomment the line below on SELinux-enforcing hosts if you do not use a custom SELinux policy for podman.sock
+SecurityLabelDisable=true
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

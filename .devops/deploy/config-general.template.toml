@@ -1,0 +1,44 @@
+concurrent = 1
+check_interval = 0
+shutdown_timeout = 0
+
+[session_server]
+  session_timeout = 1800
+
+[[runners]]
+  name = "fbdb662d6d44"
+  url = "$GITLAB_URL"
+  id = 18
+  token = "$TOKEN"
+  token_obtained_at = 2026-01-01T00:00:01Z
+  token_expires_at = 0001-01-01T00:00:00Z
+  executor = "docker"
+  [runners.cache]
+    Type = "s3"
+    Path = "cache"
+    Shared = true
+    [runners.cache.s3]
+      ServerAddress = "$S3_SERVER:$S3_PORT"
+      AccessKey = "$S3_ACCESS_KEY"
+      SecretKey = "$S3_SECRET_KEY"
+      BucketName = "gitlab-runner-cache"
+      # This must match the s3_region defined in your garage.toml
+      BucketLocation = "garage"
+      # Set to true because we are not using an HTTPS reverse proxy yet
+      Insecure = true
+    [runners.cache.gcs]
+    [runners.cache.azure]
+  [runners.docker]
+    tls_verify = false
+    image = "ruby:3.3"
+    privileged = false
+    services_privileged = false
+    cap_drop = ["SETUID", "SETGID"]
+    security_opt = ["no-new-privileges:true"]
+    disable_entrypoint_overwrite = false
+    oom_kill_disable = false
+    disable_cache = false
+    volumes = ["/cache", "/home/sdlc-bot/.config/containers/certs.d:/etc/docker/certs.d:ro,z"]
+    volume_keep = false
+    shm_size = 0
+    network_mtu = 0
